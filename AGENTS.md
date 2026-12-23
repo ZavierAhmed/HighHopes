@@ -41,7 +41,7 @@ Run `.venv/bin/python historical.py` for July 2022 through June 2025 UTC.
 Keep data/historical isolated from all prior data. Preserve all frozen
 artifacts. Check saved SHA256 on every run and use --refresh for an upstream
 comparison. Investigate differences and never silently replace inputs.
-July 2025 onward is reserved for independent evaluation. See HH-05 below.
+HH-08 consumed July through December 2025. See HH-05 below.
 
 ## Delivery
 
@@ -59,7 +59,7 @@ in a fresh output workspace with the pinned full HH-04 cache. Preserve
 data/hh05 and all earlier artifacts locally. The four 30-day windows
 starting July and October 2024 and January and April 2025 are development
 evaluation. Keep the fixed protocol, paired seeds and training-only
-normalization. July 2025 onward remains reserved. See HH-06 below.
+normalization. See HH-06 and HH-08 below.
 
 ## HH-06 selective forecasts
 
@@ -75,4 +75,12 @@ successful HH-05 forecasts. Preserve prior runs. Write only to fresh ignored
 data/hh07/run-* folders. Verify the activity benchmark before fitting.
 Keep the 12 fits, training-only thresholds and controls fixed. Score direction
 on all rows first. The 443 selected closes are secondary. These four periods
-remain development data. Stop at HH-07.
+remain development data. See HH-08 below.
+
+## HH-08 ETH forward test
+
+Preserve data/hh08 and all earlier inputs and outputs. The full July through
+December 2025 ETH months have been accessed, including unscored days.
+January 2026 onward remains reserved. Keep the HH-04 date guard unchanged.
+See HH08.md for the frozen protocol and separate-checkout reproduction.
+Do not repeat fits in this workspace. Stop at HH-08.

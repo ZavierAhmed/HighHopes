@@ -56,7 +56,7 @@ See [PROGRESS.md](PROGRESS.md) for the protocol and per-seed results.
 ## HH-04 historical collection
 
 Run from the project root. Default coverage is July 2022 through June 2025
-inclusive for the five pilot contracts. July 2025 onward is reserved for
+inclusive for the five pilot contracts. January 2026 onward is reserved for
 independent evaluation. The consumed June test window remains in the data.
 
 ```sh
@@ -151,3 +151,17 @@ Across 5,752 development forecasts per seed the network reduced direction
 error slightly (0.340548 versus 0.341175 for activity alone) and improved
 large-move Brier more consistently (0.197408 versus 0.203159). October
 missed the direction comparison. See [protocol and results](PROGRESS.md#hh-07-eth-probabilities).
+
+## HH-08 ETH forward test
+
+[Protocol and reproduction](HH08.md) cover the separate acquisition
+(`.venv/bin/python forward_data.py`) and offline evaluation
+(`.venv/bin/python forward.py`) in a fresh workspace with pinned history.
+HH-08 consumed all six ETH months from July through December 2025.
+January 2026 onward remains reserved. Preserve the original run.
+
+Across 8,628 distinct closes, direction loss averaged 0.273095 against
+0.272729 for activity alone. Only August and September improved.
+Dependable directional improvement was not established. Large-move
+Brier improved in all six months (0.175847 vs 0.180228 pooled).
+See [results and limitations](PROGRESS.md#hh-08-eth-forward-test).
