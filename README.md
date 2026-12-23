@@ -165,3 +165,18 @@ Across 8,628 distinct closes, direction loss averaged 0.273095 against
 Dependable directional improvement was not established. Large-move
 Brier improved in all six months (0.175847 vs 0.180228 pooled).
 See [results and limitations](PROGRESS.md#hh-08-eth-forward-test).
+
+## HH-09 frozen asset ranking
+
+Run `.venv/bin/python ranking.py` offline from the project root with
+the existing CPU environment, pinned HH-04 cache and original HH-07
+run. Each invocation verifies ETH replay and saves hashes, configuration,
+thresholds, predictions, choices, scores and runtime under a fresh
+ignored data/hh09/run-* directory. No training or downloads.
+
+On 5,752 shared development closes, the frozen ETH model picked a
+large mover among BTC, SOL, BNB and XRP 36.86% of the time. Historical
+range percentile hit 37.59%. The paired difference was −0.73 percentage
+points (descriptive 95% interval −1.29 to −0.17). Only April favored
+the network. Evidence for better ranking was insufficient.
+See the [protocol](HH09.md) and [results](PROGRESS.md#hh-09-frozen-asset-ranking).

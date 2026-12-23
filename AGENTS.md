@@ -83,4 +83,13 @@ Preserve data/hh08 and all earlier inputs and outputs. The full July through
 December 2025 ETH months have been accessed, including unscored days.
 January 2026 onward remains reserved. Keep the HH-04 date guard unchanged.
 See HH08.md for the frozen protocol and separate-checkout reproduction.
-Do not repeat fits in this workspace. Stop at HH-08.
+Do not repeat fits in this workspace. See HH-09 below.
+
+## HH-09 frozen asset ranking
+
+Run `.venv/bin/python ranking.py` offline with the pinned HH-04 cache
+and original HH-07 run. Preserve all prior files and data/hh09/run-*
+directories. See HH09.md for the fixed comparison. Require exact ETH
+replay before transfer. No fitting, tuning or new data. These four
+periods remain development data. January 2026 onward remains reserved.
+Stop at HH-09.

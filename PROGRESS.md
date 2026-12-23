@@ -1186,3 +1186,113 @@ equal to Z loss. Brier sums all three squared class errors per forecast.
 |pooled|123|0.50222999|0.23622674|0.60545511|0.481940|0.504386|
 |pooled|456|0.50820057|0.23526334|0.60699529|0.497735|0.504386|
 |pooled|mean|0.50397314|0.23567529|0.60549950|0.491397|0.504386|
+
+# HH-09 frozen asset ranking
+
+**Insufficient evidence for better ranking.** At 5,752 shared closes the
+network hit 36.8567% versus 37.5869% for historical range percentile.
+The primary gain was −0.7302 percentage points with a paired descriptive
+95% day bootstrap interval of [−1.2861, −0.1678]. Only April won (1/4).
+All three seeds lost pooled. The network also trailed range probability
+by 0.3129 pp and beat uniform by 9.3228 pp. The secondary probability
+score cannot change the primary decision.
+
+## Ranking results
+
+Hit rates in percent. Each seed ranks independently. Network averages
+hit credits across seeds at each close. Gain subtracts range percentile.
+
+|UTC start|Seed 42|123|456|Network|Percentile|Probability|Uniform|Gain pp|
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+|2024-07-01|41.099|39.986|40.682|40.589|42.142|42.072|30.998|−1.553|
+|2024-10-01|26.495|26.495|26.704|26.565|27.677|26.565|20.428|−1.113|
+|2025-01-01|46.871|47.357|47.079|47.102|47.775|46.036|32.945|−0.672|
+|2025-04-01|33.310|33.171|33.032|33.171|32.754|34.006|25.765|+0.417|
+|Pooled|36.944|36.752|36.874|36.857|37.587|37.170|27.534|−0.730|
+
+The seeds earned 2,125, 2,114 and 2,121 hits, respectively, versus
+2,162 and 2,138 for the range rules. Seed gains vs percentile were
+−0.643, −0.834 and −0.713 pp. All methods retained the 2,654 closes
+with no events and the 523 with all four events.
+
+Selection shares in percent, with counts of differing choices out of
+5,752 against each range rule. There were zero top ties in every period
+for all five rankings. At least one seed differed from percentile at
+2,023 closes. Across seed choices the disagreement rates were 23.78%
+vs percentile and 29.30% vs probability.
+
+|Method|BTC|SOL|BNB|XRP|Different vs percentile|Different vs probability|
+|---|---:|---:|---:|---:|---:|---:|
+|42|29.69|13.07|9.49|47.74|1367|1654|
+|123|29.50|12.83|10.14|47.53|1416|1754|
+|456|29.52|13.80|10.07|46.61|1320|1648|
+|Network mean|29.57|13.24|9.90|47.29|—|—|
+|Percentile|30.77|13.14|9.06|47.03|0|1111|
+|Probability|30.91|12.97|8.57|47.55|1111|0|
+
+XRP accounted for nearly half of selections. BTC and XRP accounted
+for the deficit, partly offset by SOL and BNB. Contribution is the
+mean difference in hit credit assigned to that coin vs percentile,
+in pp across all closes. Fixed hit rates are context only. Size Brier
+averages individual seed losses across all coin-time pairs. Lower is
+better. The network improved Brier on all four assets while losing
+the forced choice comparison.
+
+|Coin|Fixed hit %|Contribution pp|Network Brier|Range probability Brier|
+|---|---:|---:|---:|---:|
+|BTC|30.720|−0.6085|0.185449|0.186857|
+|SOL|24.583|+0.1796|0.161274|0.162942|
+|BNB|21.975|+0.4346|0.151163|0.151961|
+|XRP|32.858|−0.7360|0.184907|0.185572|
+|Pooled|—|−0.7302|0.170698|0.171833|
+
+Training absolute return thresholds c in pp, rounded for display only.
+Events strictly exceed c in magnitude in either direction.
+
+|UTC start|BTC|SOL|BNB|XRP|
+|---|---:|---:|---:|---:|
+|2024-07-01|0.271816|0.622209|0.332815|0.407709|
+|2024-10-01|0.264428|0.606901|0.325307|0.399608|
+|2025-01-01|0.279173|0.608008|0.333203|0.419580|
+|2025-04-01|0.286265|0.610344|0.341062|0.449438|
+
+## Ranking verification
+
+Verified origin and HH-08 base 4fa4e9f12570d7ef13b6d6a2078fc42bc335e45d.
+Committed the [protocol](HH09.md), code and six focused tests at
+89424ccb2502ecfed4d8abd8a798f23909acf0cb before non-ETH scoring.
+Run `.venv/bin/python ranking.py` offline. Used the existing environment
+and the sole successful HH-07 run, checked against the HH-08 pre-run
+hashes. No downloads, refits, tuning or changes to earlier experiments.
+
+An initial source check stopped before transfer. HH-07 config recorded
+a probabilities.py SHA256 starting 625b397f, while the published HH-07
+commit, HH-08 source record and working file agree on 4768d499.
+The earlier source was unavailable to identify the edit. Pinned the
+published file and original run separately. The 12 frozen models
+reproduced all training statistics, timestamps, targets, labels,
+controls, selections, 17,256 ETH vectors and both pooled score tables
+exactly. Pooled size Brier was 0.19740777575256674. Sandbox DNS and
+read-only Git metadata required elevated Git commands.
+
+Verified the pinned manifest, hashes and candle quality for 170 monthly
+partitions through April 2025. Checked aligned grids, 210,223 history
+windows and 1,438 evaluation times per asset and period. Saved 69,024
+transferred vectors and 23,008 outcomes. Independently verified direct
+close returns, labels, range ranks via convolution and binary search,
+decile probabilities, choices and pooled hits via loops, and the paired
+interval via sampled day multiplicities. Days 1 and 30 had 47 closes
+each, others 48. All 76 tests passed with
+`.venv/bin/python -m unittest -vb`, including all 70 earlier tests.
+
+Two fresh data/hh09/run-* directories matched byte for byte except
+runtime.json. Elapsed times from main were 2.222 and 2.229 seconds,
+peak RSS 691,984 and 686,724 KiB. All 814 earlier data files matched
+before and after both runs, including HH-08. No ranking run errors.
+
+These reused development dates have overlapping histories, correlated
+coins and shared observations across seeds. Resampling days within periods
+can miss dependence across days. The event is relative to each coin's
+history. Forced selection implies no quota or trading signal. No claim
+about direction, profitability, independent periods or 100-coin performance.
+January 2026 onward remains reserved.
