@@ -41,7 +41,7 @@ Run `.venv/bin/python historical.py` for July 2022 through June 2025 UTC.
 Keep data/historical isolated from all prior data. Preserve all frozen
 artifacts. Check saved SHA256 on every run and use --refresh for an upstream
 comparison. Investigate differences and never silently replace inputs.
-July 2025 onward is reserved for independent evaluation. Stop at HH-04.
+July 2025 onward is reserved for independent evaluation. See HH-05 below.
 
 ## Delivery
 
@@ -50,3 +50,13 @@ create a separate Git branch, review staged source, tests and documentation
 for secrets and artifacts, and push to ZavierAhmed/HighHopes only with
 authorization. Verify the branch SHA against git ls-remote. Never force
 push or merge without explicit authorization.
+
+## HH-04A and HH-05
+
+Preserve conflicting checksum evidence and cached files. Recheck revisions
+explicitly with --refresh. Run .venv/bin/python history_experiment.py only
+in a fresh output workspace with the pinned full HH-04 cache. Preserve
+data/hh05 and all earlier artifacts locally. The four 30-day windows
+starting July and October 2024 and January and April 2025 are development
+evaluation. Keep the fixed protocol, paired seeds and training-only
+normalization. July 2025 onward remains reserved. Stop at HH-05.

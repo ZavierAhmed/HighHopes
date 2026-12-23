@@ -89,10 +89,39 @@ and 1h. Live validation here covers 5m only.
 
 Both complete runs verified 180 archives and 1,578,240 candles, 315,648
 per symbol. No gaps, duplicates, month breaks or alignment differences
-were found. All 43,200 June records matched the pilot. The larger dataset
-has not been used to train or evaluate models.
+were found. All 43,200 June records matched the pilot.
 
 HH-04A also protects cached ZIPs when no usable prior checksum exists.
 A conflicting official hash leaves ZIP and Parquet intact, records
 .CHECKSUM.revision and marks the collection incomplete. Investigate and
 use --refresh to recover when the official hash matches the cached bytes.
+
+## HH-05 training history
+
+Run `.venv/bin/python history_experiment.py` with the complete pinned
+HH-04 collection. This offline command requires data/hh05 to be absent
+and creates it for configuration, per-period statistics, checkpoints,
+losses, predictions, scores and measurements. Keep existing outputs in
+place and use a separate checkout for reproduction.
+
+Four CPU workers independently evaluate 30 UTC days starting on July 1
+and October 1, 2024 and January 1 and April 1, 2025. Each fits fresh
+HH-02 models on the preceding 20 or 730 calendar days. A masks non-ETH
+features after normalization. B uses all five markets. Both allocate
+3,873 parameters. A has 785 effective parameters because 192 masked
+positions disable 3,072 input weights. Each seed uses the same initial
+weights and paired shuffle order for equal training lengths.
+
+|Model|Pooled MAE ± seed SD (pp)|Change vs zero|Periods beating zero by mean MAE|
+|---|---:|---:|---:|
+|A-Short|0.351465 ± 0.001163|+6.99%|0/4|
+|A-Long|0.329413 ± 0.000717|+0.28%|0/4|
+|B-Short|0.420579 ± 0.005546|+28.03%|0/4|
+|B-Long|0.332745 ± 0.000105|+1.29%|0/4|
+
+Long history reduced MAE by 6.27% for A and 20.88% for B. Both remained
+above zero (0.328495 pp) and the 730-day median (0.328456 pp). Adding
+markets increased long-history error by 1.01%. Fixed epochs gave long
+runs 36.5 times as many updates, so the history effect cannot be isolated.
+These development periods establish neither significance nor profitability.
+See [all runs and baselines](PROGRESS.md#detailed-scores).
