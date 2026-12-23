@@ -91,3 +91,8 @@ Both complete runs verified 180 archives and 1,578,240 candles, 315,648
 per symbol. No gaps, duplicates, month breaks or alignment differences
 were found. All 43,200 June records matched the pilot. The larger dataset
 has not been used to train or evaluate models.
+
+HH-04A also protects cached ZIPs when no usable prior checksum exists.
+A conflicting official hash leaves ZIP and Parquet intact, records
+.CHECKSUM.revision and marks the collection incomplete. Investigate and
+use --refresh to recover when the official hash matches the cached bytes.

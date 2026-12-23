@@ -15,11 +15,11 @@ import historical as h
 import pilot
 
 
-def fixture(row, first, stop, header=True, omit=None):
+def fixture(row, first, stop, header=True, omit=None, close=2):
     name = row["url"].split("/")[-1]
     step = h.MINUTES[row["interval"]] * 60_000
     lines = [",".join(pilot.SCHEMA)] if header else []
-    lines.extend(f"{t},1,2,1,2,3,{t+step-1},6,1,2,4,0"
+    lines.extend(f"{t},1,2,1,{close},3,{t+step-1},6,1,2,4,0"
                  for t in range(first, stop, step) if t != omit)
     buf = BytesIO()
     with ZipFile(buf, "w") as z:
@@ -215,3 +215,37 @@ class HistoryTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "date boundaries"):
             h.inspect(frame.with_columns(pl.col("open_time") * 1000), self.row,
                       self.first, self.stop, 3600000)
+
+    def check_untrusted_revision(self, damaged):
+        self.assertTrue(self.collect()["complete"])
+        check = next(self.root.rglob("*.CHECKSUM"))
+        revision = check.with_suffix(".CHECKSUM.revision")
+        original = self.files.copy()
+        paths = [next(self.root.rglob(pattern)) for pattern in ("*.zip", "*.parquet")]
+        before = [p.read_bytes() for p in paths]
+        if damaged is None:
+            check.unlink()
+        else:
+            check.write_bytes(damaged)
+        self.files.update(fixture(self.row, self.first, self.stop, close=1.5))
+        report = self.collect()
+        self.assertEqual((report["complete"], *(p.read_bytes() == b for p, b in zip(paths, before))),
+                         (False, True, True))
+        self.assertIn("cached ZIP differs", report["archives"][0]["error"])
+        self.assertEqual(revision.read_bytes(), self.files[self.row["url"] + ".CHECKSUM"])
+        self.assertFalse(self.collect()["complete"])
+        self.files.update(original)
+        self.assertTrue(self.collect(refresh=True)["complete"])
+        self.assertFalse(revision.exists())
+        self.assertEqual(check.read_bytes(), original[self.row["url"] + ".CHECKSUM"])
+        self.assertEqual([p.read_bytes() for p in paths], before)
+        self.assertEqual(self.fetch.call_count, 4)
+
+    def test_revision_missing(self):
+        self.check_untrusted_revision(None)
+
+    def test_revision_empty(self):
+        self.check_untrusted_revision(b"")
+
+    def test_revision_malformed(self):
+        self.check_untrusted_revision(b"invalid")

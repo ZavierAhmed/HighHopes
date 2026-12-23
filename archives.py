@@ -77,6 +77,11 @@ def expected_hash(path, frozen, url, refresh):
         if prior.exists() and checksum(prior.read_bytes(), name) != expected:
             save(revision, manifest)
             raise ValueError(f"Upstream revision or changed local checksum at {prior.name}: {expected}")
+    if not saved and not original.exists() and path.exists() and digest(path) != expected:
+        save(revision, manifest)
+        raise ValueError(
+            f"Possible revision of {name}: cached ZIP differs, no prior checksum"
+        )
     revision.unlink(missing_ok=True)
     if not saved:
         save(check, manifest)

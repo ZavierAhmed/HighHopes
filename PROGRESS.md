@@ -291,3 +291,13 @@ historical tests. A temporary pilot rebuild reproduced the frozen SHA256.
 All 25 original file hashes and the HH-03 input manifest still matched.
 No fresh dependency installation was attempted. pip check passed in the
 existing environment. Only 5m was validated against live archives.
+
+## HH-04A historical integrity correction
+
+On 63c49ca, three offline cases changed valid synthetic closes from 2
+to 1.5. With missing, empty or malformed checksums all three returned
+complete and replaced both files. The guard now records the conflicting
+checksum before any replacement. All 44 tests passed including blocked
+retries and recovery via refresh with the original checksum. The real
+cache run reused 180 ZIPs and verified 1,578,240 candles. The HH-04
+manifest SHA256 above and all 572 preexisting data file hashes matched.
