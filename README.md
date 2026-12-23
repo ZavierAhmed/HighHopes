@@ -108,8 +108,9 @@ Four CPU workers independently evaluate 30 UTC days starting on July 1
 and October 1, 2024 and January 1 and April 1, 2025. Each fits fresh
 HH-02 models on the preceding 20 or 730 calendar days. A masks non-ETH
 features after normalization. B uses all five markets. Both allocate
-3,873 parameters. A has 785 effective parameters because 192 masked
-positions disable 3,072 input weights. Each seed uses the same initial
+3,873 parameters. A masks 192 of 240 positions, disabling 192 × 16 = 3,072
+weights. That leaves 801 connected parameters including both layers’ biases.
+Each seed uses the same initial
 weights and paired shuffle order for equal training lengths.
 
 |Model|Pooled MAE ± seed SD (pp)|Change vs zero|Periods beating zero by mean MAE|

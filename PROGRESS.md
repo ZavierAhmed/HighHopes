@@ -86,7 +86,8 @@ Validation yielded floor((1440−18)/6)+1 = 238, with six bars between
 forecasts. Last validation target was June 25 at 23:59:59.999 UTC.
 
 Both models used 240 → 16 ReLU → 1 linear, 3,873 trainable parameters.
-A has 48 active input positions. Reset Torch initialization and a separate
+A has 48 active input positions. Its mask disables 192 × 16 = 3,072 weights,
+leaving 801 connected parameters including both biases. Reset Torch initialization and a separate
 shuffle generator to each paired seed. One CPU thread, deterministic Torch,
 Adam 0.001, MSE, batches of 64 including a final partial batch, 30 epochs.
 No selection or tuning. Training took 2.137 s total including optimizer
