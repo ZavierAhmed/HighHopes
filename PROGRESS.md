@@ -1296,3 +1296,125 @@ can miss dependence across days. The event is relative to each coin's
 history. Forced selection implies no quota or trading signal. No claim
 about direction, profitability, independent periods or 100-coin performance.
 January 2026 onward remains reserved.
+
+# HH-10 relative returns
+
+**The shared network failed the criteria for an independent test.**
+It ordered signed 30-minute returns correctly 50.8992% of the time,
+including half credit for ties. The 48-parameter linear control did
+slightly better at 50.9446%. The primary paired difference was
+−0.0454 percentage points with a descriptive 95% UTC day bootstrap
+interval of [−0.5604, +0.4717]. It includes zero, so the data leave
+the relative advantage uncertain.
+
+- The network cleared the comparison with equal scores, +0.8992 pp
+  [+0.3681, +1.4268]. Both models exceeded 50% in all four periods.
+- The network beat linear in October and April only (2/4 required ≥3).
+  July favored linear for every seed and October favored the network
+  for every seed. Only seed 456 favored the network pooled.
+- The network missed the requirement to beat every fixed reference.
+  Ranking the past hour in reverse reached 52.0022%, ahead of both
+  models. It led in three periods and trailed both in April.
+
+## Pair accuracy and gains
+
+Each row uses the same six pairs per close. Accuracy in percent, gain in
+percentage points. Majority uses training wins per pair. Hour scores
+the last completed hour's signed return. Reverse negates that score.
+
+|UTC start|Equal|Majority|Hour|Reverse|Linear|Network|N − L pp|
+|---|---:|---:|---:|---:|---:|---:|---:|
+|2024-07-01|50.0000|49.6407|47.4038|52.5962|51.4140|50.2898|-1.1242|
+|2024-10-01|50.0000|50.2086|47.0561|52.9439|50.5331|51.3715|+0.8384|
+|2025-01-01|50.0000|50.5795|48.3194|51.6806|51.0508|50.9852|-0.0657|
+|2025-04-01|50.0000|50.7997|49.2119|50.7881|50.7804|50.9504|+0.1700|
+|pooled|50.0000|50.3071|47.9978|52.0022|50.9446|50.8992|-0.0454|
+
+Pooled accuracy gains against fixed references in percentage points
+are shown below. The local results also include each comparison
+by period and seed.
+
+|Model|Equal|Majority|Hour|Reverse|
+|---|---:|---:|---:|---:|
+|Linear|+0.9446|+0.6375|+2.9468|−1.0576|
+|Network|+0.8992|+0.5921|+2.9014|−1.1030|
+
+### Paired seed results
+
+L is the linear control and N the network. Differences use unrounded
+credits on the same closes. Fixed references are shared across seeds.
+
+|UTC start|Seed|Linear %|Network %|N − L pp|L − 50 pp|N − 50 pp|
+|---|---:|---:|---:|---:|---:|---:|
+|2024-07-01|42|51.9471|50.4172|-1.5299|+1.9471|+0.4172|
+|2024-07-01|123|51.3792|50.3941|-0.9852|+1.3792|+0.3941|
+|2024-07-01|456|50.9156|50.0580|-0.8577|+0.9156|+0.0580|
+|2024-10-01|42|50.7418|51.3329|+0.5911|+0.7418|+1.3329|
+|2024-10-01|123|50.2666|51.3676|+1.1011|+0.2666|+1.3676|
+|2024-10-01|456|50.5911|51.4140|+0.8229|+0.5911|+1.4140|
+|2025-01-01|42|50.9620|50.7186|-0.2434|+0.9620|+0.7186|
+|2025-01-01|123|51.5183|51.6342|+0.1159|+1.5183|+1.6342|
+|2025-01-01|456|50.6722|50.6027|-0.0695|+0.6722|+0.6027|
+|2025-04-01|42|50.7534|51.1242|+0.3709|+0.7534|+1.1242|
+|2025-04-01|123|51.1242|50.8809|-0.2434|+1.1242|+0.8809|
+|2025-04-01|456|50.4636|50.8461|+0.3825|+0.4636|+0.8461|
+|pooled|42|51.1011|50.8982|-0.2028|+1.1011|+0.8982|
+|pooled|123|51.0721|51.0692|-0.0029|+1.0721|+1.0692|
+|pooled|456|50.6606|50.7302|+0.0695|+0.6606|+0.7302|
+
+### Secondary realized return differences
+
+Mean return of the highest scored coin less that of the lowest, in pp.
+Split ties at either end, then average the three model seed results.
+These close-to-close differences provide no evidence of executable fills
+or net profit. They cannot change the decision.
+
+|UTC start|Hour|Reverse|Linear|Network|
+|---|---:|---:|---:|---:|
+|2024-07-01|-0.026987|+0.026987|+0.010683|-0.001710|
+|2024-10-01|-0.014891|+0.014891|+0.001296|+0.014968|
+|2025-01-01|-0.042012|+0.042012|+0.028120|+0.014463|
+|2025-04-01|+0.003362|-0.003362|+0.005159|+0.006576|
+|pooled|-0.020132|+0.020132|+0.011314|+0.008574|
+
+## HH-10 execution and verification
+
+Verified origin and HH-09 base abcf573e209b8927f38e668389c2b0e6f9d28a58.
+Pushed [protocol](HH10.md), code and tests and verified freeze
+`3c8965e047dc577c23f740807d179235c4132a9c` with `git ls-remote`
+before any market fit. Reproduce offline with `.venv/bin/python relative.py`.
+The fresh ignored run recorded that commit, the protocol, fixed settings,
+23 source and protocol hashes, pinned manifest and 136 monthly Parquet
+hashes before training. Python 3.14.4, NumPy 2.5.5, Polars 2.2.0,
+Torch 2.16.0+cpu. Runtime and the earlier file inventory are separate
+from the reproducibility configuration. SHA256 digests follow.
+
+- config.json `ec1951b7b55769c2671a3737889a2826a1507ed641f2e6c4d1629ca12d461d38`
+- results.json `1482b752d1f85f519b46f34c283cf7311890dd98af7f03b59c73535020919309`
+
+Checked schemas, candle quality, exact synchronized timestamps and
+partition boundaries for BTC, SOL, BNB and XRP against USDT. Each period
+used 35,038 training and 1,438 evaluation times with stride six. Each
+epoch used 548 batches including a final 30 timestamps. All 12 linear
+and 12 network fits ran serially with one Torch thread, 30 epochs and
+paired shuffles. One real run, no failures, technical fixes or repeats.
+Elapsed time from main was 55.320 s, peak RSS 793,628 KiB. Training
+statistics, returns, timestamps, all 720 epoch losses, checkpoints,
+evaluation scores and results are local only.
+
+All 24 strict CPU reloads matched exactly. A separate process rebuilt
+features, training statistics, signed returns, hour returns and close
+grids from Parquet and matched all saved model scores on reload.
+Simple loops verified paired gain, fixed references and realized return
+differences. There were 34,512 pairs per seed, 12 actual ties, six hour
+ties and no model score ties. All remained in the comparison. Checked
+both intervals independently via day multiplicities with 47 forecasts
+on days 1 and 30 and 48 otherwise. All source and input hashes and 862
+earlier data files matched after execution. All 82 offline tests passed
+with `.venv/bin/python -m unittest -vb`, including the 76 earlier tests.
+Synthetic checks included an end-to-end run before the freeze.
+
+Inference is limited to 5,752 shared development closes. Pairs share
+coins, seeds share observations and training histories overlap. Resampling
+days within four reused periods can miss cross-day dependence. No fresh
+period was evaluated. January 2026 onward remains reserved.

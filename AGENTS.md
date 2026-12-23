@@ -92,4 +92,13 @@ and original HH-07 run. Preserve all prior files and data/hh09/run-*
 directories. See HH09.md for the fixed comparison. Require exact ETH
 replay before transfer. No fitting, tuning or new data. These four
 periods remain development data. January 2026 onward remains reserved.
-Stop at HH-09.
+See HH-10 below.
+
+## HH-10 relative returns
+
+Preserve the single frozen run and all earlier artifacts. For reproduction
+in a separate checkout run `.venv/bin/python relative.py` offline with
+the pinned HH-04 cache and existing CPU environment. See HH10.md. Use
+stride six in both partitions and keep all four coins together. No new
+dates. The four periods remain development data. January 2026 onward
+remains reserved. Stop at HH-10.

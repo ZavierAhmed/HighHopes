@@ -180,3 +180,19 @@ range percentile hit 37.59%. The paired difference was −0.73 percentage
 points (descriptive 95% interval −1.29 to −0.17). Only April favored
 the network. Evidence for better ranking was insufficient.
 See the [protocol](HH09.md) and [results](PROGRESS.md#hh-09-frozen-asset-ranking).
+
+## HH-10 relative returns
+
+Can one shared model predict which of two coins has the higher signed
+30-minute return? Across 5,752 development closes the network scored
+50.8992% and the linear control 50.9446%. The paired gain was −0.0454
+percentage points (descriptive 95% interval −0.5604 to +0.4717).
+Ranking the previous hour's returns in reverse scored 52.0022%.
+The network failed the prespecified criteria for independent testing.
+
+Reproduce offline with `.venv/bin/python relative.py` from the project
+root in a separate checkout with the pinned HH-04 cache and CPU environment.
+No HH-07 or HH-09 outputs are needed. The command creates a fresh ignored
+data/hh10/run-* directory with the source commit, hashes, configuration,
+training statistics, weights, losses, predictions, returns and results.
+See the [frozen protocol](HH10.md) and [full results](PROGRESS.md#hh-10-relative-returns).
