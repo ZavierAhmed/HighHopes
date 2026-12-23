@@ -59,4 +59,11 @@ in a fresh output workspace with the pinned full HH-04 cache. Preserve
 data/hh05 and all earlier artifacts locally. The four 30-day windows
 starting July and October 2024 and January and April 2025 are development
 evaluation. Keep the fixed protocol, paired seeds and training-only
-normalization. July 2025 onward remains reserved. Stop at HH-05.
+normalization. July 2025 onward remains reserved. See HH-06 below.
+
+## HH-06 selective forecasts
+
+Run `.venv/bin/python selective.py` offline against the successful data/hh05
+and pinned HH-04 ETH inputs. Preserve all prior runs. Keep the 336-forecast
+past-only rule and paired seeds fixed. Write only under ignored data/hh06.
+These periods remain development data. Stop at HH-06.

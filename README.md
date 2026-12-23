@@ -126,3 +126,15 @@ markets increased long-history error by 1.01%. Fixed epochs gave long
 runs 36.5 times as many updates, so the history effect cannot be isolated.
 These development periods establish neither significance nor profitability.
 See [all runs and baselines](PROGRESS.md#detailed-scores).
+
+## HH-06 selective forecasts
+
+Run `.venv/bin/python selective.py` offline with the successful HH-05 run
+and verified historical cache in place. Each invocation creates a fresh
+data/hh06/run-* directory with input hashes and rules in config.json,
+selected close times in selected.json and scores in results.json.
+
+Above the trailing 336-forecast 90th percentile of absolute magnitude,
+A-Long gained 0.008411 pp in mean signed move over eligible forecasts.
+Only seed 42 improved. B-Long gained 0.034232 pp but lagged always-up on
+the same closes. See [development results](PROGRESS.md#hh-06-selective-forecasts).
