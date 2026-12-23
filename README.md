@@ -138,3 +138,16 @@ Above the trailing 336-forecast 90th percentile of absolute magnitude,
 A-Long gained 0.008411 pp in mean signed move over eligible forecasts.
 Only seed 42 improved. B-Long gained 0.034232 pp but lagged always-up on
 the same closes. See [development results](PROGRESS.md#hh-06-selective-forecasts).
+
+## HH-07 ETH probabilities
+
+Run `.venv/bin/python probabilities.py` offline with the existing CPU
+environment, HH-04 cache and successful data/hh05 forecasts. Each run
+checks the activity benchmark before training and creates a fresh ignored
+data/hh07/run-* folder with config, input hashes, training statistics,
+losses, checkpoints, predictions, scores, runtime and final hashes.
+
+Across 5,752 development forecasts per seed the network reduced direction
+error slightly (0.340548 versus 0.341175 for activity alone) and improved
+large-move Brier more consistently (0.197408 versus 0.203159). October
+missed the direction comparison. See [protocol and results](PROGRESS.md#hh-07-eth-probabilities).

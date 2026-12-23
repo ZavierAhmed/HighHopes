@@ -66,4 +66,13 @@ normalization. July 2025 onward remains reserved. See HH-06 below.
 Run `.venv/bin/python selective.py` offline against the successful data/hh05
 and pinned HH-04 ETH inputs. Preserve all prior runs. Keep the 336-forecast
 past-only rule and paired seeds fixed. Write only under ignored data/hh06.
-These periods remain development data. Stop at HH-06.
+These periods remain development data. See HH-07 below.
+
+## HH-07 ETH probabilities
+
+Run `.venv/bin/python probabilities.py` offline with pinned HH-04 ETH and
+successful HH-05 forecasts. Preserve prior runs. Write only to fresh ignored
+data/hh07/run-* folders. Verify the activity benchmark before fitting.
+Keep the 12 fits, training-only thresholds and controls fixed. Score direction
+on all rows first. The 443 selected closes are secondary. These four periods
+remain development data. Stop at HH-07.
