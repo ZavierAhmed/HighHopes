@@ -6,10 +6,12 @@ Development uses Ubuntu 26.04, Ryzen 5 9600X, 16 GB RAM and CPU only.
 
 ## Reproduce in a fresh checkout
 
-Create .venv with CPython 3.14.4 and pip. Install the pinned packages first,
+Create .venv with CPython 3.14.4 and pip (for example, with uv as below).
+Install the pinned packages first,
 then the CPU build from the PyTorch index.
 
 ```sh
+uv venv --python 3.14.4 --seed .venv
 .venv/bin/python -m pip install -r requirements.txt
 .venv/bin/python -m pip install --no-deps -r requirements-cpu.txt
 .venv/bin/python -m pip check
@@ -50,3 +52,42 @@ Every checkpoint lost to both constants. Adding markets increased average
 test error by 28.03% versus ETH alone. Each evaluation window contains
 only 238 forecasts. These results establish no profitable strategy.
 See [PROGRESS.md](PROGRESS.md) for the protocol and per-seed results.
+
+## HH-04 historical collection
+
+Run from the project root. Default coverage is July 2022 through June 2025
+inclusive for the five pilot contracts. July 2025 onward is reserved for
+independent evaluation. The consumed June test window remains in the data.
+
+```sh
+.venv/bin/python historical.py
+.venv/bin/python historical.py
+```
+
+For a subset use, for example,
+`.venv/bin/python historical.py --symbols BTCUSDT ETHUSDT --start 2024-02 --end 2024-04 --interval 5m`.
+The end month is exclusive. Accepted intervals are 1m, 3m, 5m, 15m, 30m
+and 1h. Live validation here covers 5m only.
+
+- archives.py enumerates monthly Binance USD-M klines. It downloads serially
+  with a 45-second socket timeout and up to four attempts for transient
+  errors. Rerun after interruption to reuse completed downloads. Cached
+  checksums are trusted locally. Use `--refresh` to fetch official checksums
+  again and detect revisions. A disagreement blocks that file and preserves
+  the incoming checksum beside the original for investigation.
+- historical.py verifies every ZIP and rebuilds monthly Parquet under
+  data/historical/processed. Each file includes symbol and all 12 source
+  fields, with pilot column names and UTC Unix milliseconds. The raw ZIPs
+  and checksum files live in data/historical/raw. Matching June ZIPs are
+  copied from the pilot cache when available.
+- data/historical/manifest.json describes the latest requested range.
+  Check the exit status and complete flag before using it. Failed entries
+  report errors. For readable candles, missing_ms lists absent grid times.
+  A missing archive has unknown observations. Existing partitions from
+  other runs may remain on disk. June comparisons require the local pilot
+  Parquet and otherwise report unavailable.
+
+Both complete runs verified 180 archives and 1,578,240 candles, 315,648
+per symbol. No gaps, duplicates, month breaks or alignment differences
+were found. All 43,200 June records matched the pilot. The larger dataset
+has not been used to train or evaluate models.

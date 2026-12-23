@@ -10,7 +10,7 @@ model must fit in 8 GB VRAM.
 Ubuntu 26.04 LTS, Ryzen 5 9600X, 16 GB RAM, Python 3.14. GPU unavailable.
 Use .venv/bin/python for every Python operation. Prefer the standard library,
 unittest and Polars. Keep code small and readable. Work inside this project
-only and do not push to GitHub. Record decisions and actual results in PROGRESS.md.
+only. Record decisions and actual results in PROGRESS.md.
 
 ## HH-01 data pipeline
 
@@ -33,5 +33,20 @@ the HH-01 dataset and all HH-02 artifacts.
 
 June 26–30, 2025 UTC is consumed test data. Never treat it as untouched
 in future development. Reproduce frozen inference with
-`.venv/bin/python evaluate.py`. No retraining, tuning, trading or additional
-market downloads. Stop at HH-03.
+`.venv/bin/python evaluate.py`. No retraining, tuning or trading.
+
+## HH-04 historical collection
+
+Run `.venv/bin/python historical.py` for July 2022 through June 2025 UTC.
+Keep data/historical isolated from all prior data. Preserve all frozen
+artifacts. Check saved SHA256 on every run and use --refresh for an upstream
+comparison. Investigate differences and never silently replace inputs.
+July 2025 onward is reserved for independent evaluation. Stop at HH-04.
+
+## Delivery
+
+The repository is public. For each explicitly authorized future milestone,
+create a separate Git branch, review staged source, tests and documentation
+for secrets and artifacts, and push to ZavierAhmed/HighHopes only with
+authorization. Verify the branch SHA against git ls-remote. Never force
+push or merge without explicit authorization.

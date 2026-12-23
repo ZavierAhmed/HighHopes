@@ -228,3 +228,66 @@ Reviewed all source and documentation, extended ignore rules and separated
 the pinned CPU wheel from PyPI dependencies. All 20 offline tests passed
 in 0.389 s. Five archive checks and the HH-03 input manifest passed.
 Captured local hashes for all 25 existing data files for comparison.
+
+# HH-04 historical expansion
+
+Published the reviewed HH-01 through HH-03 baseline to main. The sandbox
+initially blocked GitHub DNS. With approved network access, git ls-remote
+confirmed main at `645395fc04095582bc7484bfdee453ea8dc69375`.
+HH-04 work is isolated on feature/hh-04-historical-expansion. For future
+explicitly authorized deliveries use separate branches, review staged
+files and verify the pushed SHA against GitHub.
+
+## Decisions and reproduction
+
+Run `.venv/bin/python historical.py` twice, then
+`.venv/bin/python -m unittest -vb`. Use --refresh for an explicit upstream
+checksum comparison. The default rerun verifies cached ZIPs against saved
+official checksums without network traffic. A changed checksum fails closed
+and leaves the prior ZIP and checksum intact. Each invocation replaces the
+manifest for its requested range. Use the manifest and successful exit
+together. An interrupted process can leave the previous manifest in place.
+
+Process one symbol-month at a time, preserving all twelve source fields.
+Share pilot ZIP, schema and validation logic with strict pilot defaults.
+Compare each ordered UTC grid with its peers and adjacent months, and
+reject invalid taker volumes. Save monthly Parquet only after validation
+and readback. Report absent open times as UTC milliseconds. No filling,
+training or model changes. The existing offline determinism test exercises
+temporary synthetic networks. June 26–30, 2025 remains consumed and July
+2025 onward remains reserved.
+
+## Live results
+
+Acquisition ran separately through archives.obtain while implementation
+continued. The serial pass took 271.759 s with 78,648 KiB peak RSS.
+Fetched 180 official checksum files and 175 ZIPs, reusing all five June
+pilot archives after comparing fresh checksums. No retries, market network
+failures or revisions. Verified subsets during acquisition. Afterward,
+two full historical.py runs each rehashed all 180 cached ZIPs without
+network calls, rebuilt every partition and produced identical manifest
+SHA256 `a9fa325ad569185c701c05e0efa7e4399d9a7805088dbdc02e014300afba8b2d`.
+
+| Full run | Cache seconds | Processing seconds | Peak RSS KiB |
+|---|---:|---:|---:|
+| 1 | 0.040 | 1.271 | 199540 |
+| 2 | 0.039 | 1.264 | 204184 |
+
+All 180 independent sha256sum checks passed. Rehashed each Parquet against
+the manifest and independently compared each concatenated timestamp column
+with the complete UTC range. Each of BTCUSDT, ETHUSDT, SOLUSDT, BNBUSDT
+and XRPUSDT had 315,648 unique candles for 36 months (1,096 days).
+Total 1,578,240. Zero missing or duplicate observations, all 175 month
+transitions continuous and all five grids identical. June matched all
+43,200 pilot rows and the original ZIP records including the ignore field.
+
+Logical bytes under data/historical totaled 132,455,477 including
+67,239,172 ZIP, 16,020 checksum, 65,097,513 Parquet and 102,772 manifest.
+
+## Offline checks
+
+41 tests passed in 0.445 s, including all 20 regressions and 21 synthetic
+historical tests. A temporary pilot rebuild reproduced the frozen SHA256.
+All 25 original file hashes and the HH-03 input manifest still matched.
+No fresh dependency installation was attempted. pip check passed in the
+existing environment. Only 5m was validated against live archives.

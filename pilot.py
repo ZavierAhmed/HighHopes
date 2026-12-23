@@ -66,36 +66,41 @@ SCHEMA = {
 }
 
 
-def read_archive(path, symbol):
+def read_archive(path, symbol, *, historical=False):
     with ZipFile(path) as zipped:
         if zipped.namelist() != [path.stem + ".csv"]:
             raise ValueError(f"{symbol}: unexpected ZIP contents")
         raw = zipped.read(path.stem + ".csv")
-    if raw.split(b"\n", 1)[0].strip() != ",".join(SCHEMA).encode():
+    first = raw.split(b"\n", 1)[0].strip()
+    header = first == ",".join(SCHEMA).encode()
+    if not header and not (historical and first.split(b",")[0].isdigit()):
         raise ValueError(f"{symbol}: unexpected CSV header {raw[:180]!r}")
-    return (pl.read_csv(raw, schema=SCHEMA).drop("ignore")
+    frame = pl.read_csv(raw, schema=SCHEMA, has_header=header)
+    if not historical:
+        frame = frame.drop("ignore")
+    return (frame
             .rename({"count": "trades", "taker_buy_volume": "taker_buy_base_volume"})
             .select(pl.lit(symbol).alias("symbol"), pl.all()))
 
 
-def validate(frame, symbol):
+def validate(frame, symbol, start=START, end=END, step=STEP):
     times = frame["open_time"].to_list()
     unique = set(times)
-    missing = len(EXPECTED - unique)
+    missing = len(set(range(start, end, step)) - unique)
     duplicates = len(times) - len(unique)
     summary = f"{symbol} rows={len(times)} missing={missing} duplicates={duplicates}"
     if any(frame.null_count().row(0)):
         raise ValueError(summary + " null value")
     errors = []
-    if not times or times[0] != START or times[-1] != END - STEP:
+    if not times or times[0] != start or times[-1] != end - step:
         errors.append("date boundaries")
-    if any(b - a != STEP for a, b in zip(times, times[1:])):
+    if any(b - a != step for a, b in zip(times, times[1:])):
         errors.append("open interval")
     col = pl.col
     volumes = ["volume", "quote_volume", "taker_buy_base_volume", "taker_buy_quote_volume"]
     checks = {
         "symbol": col("symbol") != symbol,
-        "close interval": col("close_time") != col("open_time") + STEP - 1,
+        "close interval": col("close_time") != col("open_time") + step - 1,
         "non-finite": ~pl.all_horizontal(pl.col(PRICES + volumes).is_finite()),
         "price": pl.any_horizontal(pl.col(PRICES) <= 0),
         "OHLC": (col("high") < pl.max_horizontal("open", "close")) |
